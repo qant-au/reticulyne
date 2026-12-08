@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 // tests, docs, samples or scripts, and the project it was forked from is
 // named only to credit it. CHANGELOG.md is history and is not
 // checked. The names are written split so this file does not match itself.
+// Accurona may be named: Reticulyne reads Signal K data from its simulator.
 
 const root = join(__dirname, '../..');
 const DIRS = ['src', 'docs', 'e2e', 'scripts', 'schema', 'samples'];
@@ -16,10 +17,7 @@ const FILES = [
   'eslint.config.js',
   'jest.config.js'
 ];
-const NAMES = new RegExp(
-  ['accu' + 'rona', 'axono' + 'metra', 'iso' + 'pack'].join('|'),
-  'i'
-);
+const NAMES = new RegExp(['axono' + 'metra', 'iso' + 'pack'].join('|'), 'i');
 // The project Reticulyne was forked from is named only to credit it.
 const UPSTREAM = new RegExp('iso' + 'flow', 'i');
 const CREDITS = ['README.md', 'SECURITY.md'];

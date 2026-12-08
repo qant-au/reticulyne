@@ -14,6 +14,7 @@ covers the quick highlights; everything below is the depth.
 - [Embedding contract](embedding.md) â deeper notes on editor modes, container sizing, callback identity, security model, host-managed save, and side effects on import.
 - [Icon packs](icon-packs.md) â the icon and pack shapes (an isometric and a flat drawing per icon), the built-in pack, and how to bring your own.
 - [Catalogue](catalogue.md) - specification: items, ports as connector + medium + protocol, each medium's topology, virtual items, and the drawings items draw with.
+- [Signal K simulator data](signal-k-simulator.md): what the Accurona simulator sends a Signal K server, the devices it can be read as, how its faults look on the stream, and what it does not give that a real NMEA 2000 bus would.
 - [Mermaid](mermaid.md): flowcharts in and out, with the shape table, links, subgraphs, the import layout, and every error and warning code.
 - [Keyboard shortcuts](keymap.md) â the full keymap, and how it lines up with Excalidraw's.
 

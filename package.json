@@ -36,6 +36,12 @@
       "require": "./dist/viewer.js",
       "default": "./dist/viewer.js"
     },
+    "./signalk": {
+      "types": "./dist/signalk/index.d.ts",
+      "import": "./dist/esm/signalk.mjs",
+      "require": "./dist/signalk.js",
+      "default": "./dist/signalk.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

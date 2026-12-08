@@ -54,8 +54,9 @@ jobs:
         # scripts/check-pack-contents.mjs.
         run: node scripts/check-pack-contents.mjs
 
-      - name: Viewer bundle budget
-        # @reticulyne/editor/viewer: under 60 KB gzipped, no React, MUI,
+      - name: Viewer and Signal K bundle budgets
+        # @reticulyne/editor/viewer under 60 KB gzipped and
+        # @reticulyne/editor/signalk under 8 KB, neither loading React, MUI,
         # Emotion or Zustand (scripts/check-viewer-bundle.mjs).
         run: node scripts/check-viewer-bundle.mjs
 

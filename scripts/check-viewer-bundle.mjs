@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Checks the read-only viewer's built bundles (after `npm run build`):
+// Checks the built bundles that must stay light (after `npm run build`): the
+// read-only viewer and the Signal K source.
 //
 // - each of dist/viewer.js and dist/esm/viewer.mjs is under the size budget,
 //   gzipped (the built-in drawings are a separate file loaded only when a
-//   diagram needs them, so they do not count);
-// - neither loads React, React DOM, MUI, Emotion or Zustand;
+//   diagram needs them, so they do not count), and each of dist/signalk.js and
+//   dist/esm/signalk.mjs under its own;
+// - none loads React, React DOM, MUI, Emotion or Zustand;
 // - the drawings are reached only through a dynamic import (ESM) or a
 //   require inside a function (CommonJS), never on load.
 //
@@ -16,7 +18,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BUDGET = 60 * 1024;
+const BUNDLES = [
+  ['dist/viewer.js', 60 * 1024],
+  ['dist/esm/viewer.mjs', 60 * 1024],
+  ['dist/signalk.js', 8 * 1024],
+  ['dist/esm/signalk.mjs', 8 * 1024]
+];
 const BANNED = /(?:require\(|from\s*|import\()\s*["'](react|react-dom|@mui\/[^"']*|@emotion\/[^"']*|zustand)(?:\/[^"']*)?["']/g;
 
 let failed = false;
@@ -25,7 +32,7 @@ const fail = (message) => {
   failed = true;
 };
 
-for (const file of ['dist/viewer.js', 'dist/esm/viewer.mjs']) {
+for (const [file, BUDGET] of BUNDLES) {
   let source;
   try {
     source = readFileSync(join(root, file), 'utf8');
@@ -44,10 +51,15 @@ for (const file of ['dist/viewer.js', 'dist/esm/viewer.mjs']) {
   if (banned.length) {
     fail(`${file} loads ${[...new Set(banned)].join(', ')}`);
   }
+  if (file.includes('signalk') && /drawings/.test(source)) {
+    fail(`${file} refers to the drawings`);
+  }
   if (/^import[^;]*["']\.\/drawings\.mjs["']/m.test(source)) {
     fail(`${file} imports the drawings on load`);
   }
 }
 
 if (failed) process.exit(1);
-console.log('✓ the viewer loads no React, MUI, Emotion or Zustand');
+console.log(
+  '✓ the viewer and the Signal K source load no React, MUI, Emotion or Zustand'
+);

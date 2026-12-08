@@ -13,6 +13,8 @@ module.exports = merge(base, {
     '/standaloneExports': './src/standaloneExports.ts',
     // The read-only viewer (@reticulyne/editor/viewer): no React or MUI.
     viewer: './src/viewer/index.ts',
+    // The Signal K source (@reticulyne/editor/signalk): no React, no drawings.
+    signalk: './src/signalk/index.ts',
     // The built-in drawings (1.3 MB of SVG) as their own module, which both
     // entries require through the external below instead of each carrying a
     // copy.

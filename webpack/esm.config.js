@@ -24,6 +24,8 @@ module.exports = merge(base, {
     standaloneExports: './src/standaloneExports.ts',
     // The read-only viewer (@reticulyne/editor/viewer): no React or MUI.
     viewer: './src/viewer/index.ts',
+    // The Signal K source (@reticulyne/editor/signalk): no React, no drawings.
+    signalk: './src/signalk/index.ts',
     // As in prod.config.js: one copy of the drawings, imported by both entries.
     drawings: './src/icons/drawings.ts'
   },

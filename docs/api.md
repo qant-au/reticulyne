@@ -26,6 +26,13 @@ import type { Viewer, ViewerOptions, ViewerView } from '@reticulyne/editor/viewe
 
 Its options and the `Viewer` it returns are in [Read-only viewer](viewer.md).
 
+To follow the devices on a boat's bus from a Signal K server, again without React, use the
+[Signal K source](#signal-k-source):
+
+```ts
+import { createSignalKSource } from '@reticulyne/editor/signalk';
+```
+
 ## `<Reticulyne>` props
 
 Every prop is optional.
@@ -286,3 +293,101 @@ The package also re-exports from `src/standaloneExports.ts`:
 These can be imported either from the main entry (`@reticulyne/editor`) or from the standalone
 subpath (`@reticulyne/editor/standalone`). The standalone subpath omits the component itself
 and is safe to import in Node environments (server-side validation, scripts).
+
+## Signal K source
+
+`@reticulyne/editor/signalk` connects to a [Signal K](https://signalk.org) server and keeps the
+devices on the boat's bus with their identity, latest values, when each was last heard and its
+state. It draws nothing. It has no dependencies and does not need React, and it is a separate
+entry (under 8 KB gzipped, checked in CI), so it adds nothing for those who do not import it.
+
+```ts
+import { createSignalKSource } from '@reticulyne/editor/signalk';
+import type { SignalKDevice, SignalKSource } from '@reticulyne/editor/signalk';
+
+const source = createSignalKSource({
+  url: 'http://boat.local:3000',
+  username: 'reticulyne',
+  password: '...'
+});
+const unsubscribe = source.subscribe(() => {
+  for (const device of source.devices()) console.log(device.id, device.state);
+});
+source.start();
+```
+
+What the stream looks like, and why the states are worked out as they are, is in
+[Signal K simulator data](signal-k-simulator.md).
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `url` | (required) | The server, such as `http://boat.local:3000`. `ws:` or `wss:` is used for the stream to match. |
+| `username`, `password` | | Logged in with (`POST /signalk/v1/auth/login`) when the server has security on, and again whenever the token stops being accepted. |
+| `token` | | A token the host already holds, such as a device token, used instead of logging in. |
+| `quietAfterIntervals` | `10` | A device is quiet after this many of its own intervals without news... |
+| `quietMinMs` | `10000` | ...and never sooner than this. |
+| `sourcesEveryMs` | `10000` | How often the sources tree is read again. |
+| `reconnectMinMs`, `reconnectMaxMs` | `1000`, `30000` | The wait before reconnecting, doubling from the first to the second. |
+| `WebSocket`, `fetch` | the globals | For a runtime without them, or for tests. |
+
+### `SignalKSource`
+
+| Member | |
+|---|---|
+| `start()` | Reads the sources tree, opens the stream and keeps it open, reconnecting after a drop, until `stop()`. |
+| `stop()` | Closes the connection. What the source knows is kept, and `start()` carries on from it. |
+| `connection` | `'idle'`, `'connecting'`, `'connected'`, `'reconnecting'`, `'unauthorized'` or `'stopped'`. |
+| `error` | Why it is `unauthorized`, or why the last connection failed. |
+| `devices()` | Every device seen, in the order first seen. Each is a copy. |
+| `device(id)` | One device by its `id`. |
+| `subscribe(listener)` | Calls `listener` (no arguments) after any change to the devices or the connection, at most once per tick of the event loop. Returns the function that unsubscribes it. |
+
+`unauthorized` is final: the server has security on and no credentials were given, or it refused
+them. The source stops trying until `start()` is called again. Any other failure (the server down,
+the network gone) is `reconnecting`, retried with the wait above.
+
+On connecting it reads `/signalk/v1/api/sources` and `/signalk/v1/api/vessels/self/notifications`,
+then opens `/signalk/v1/stream` without cached values and subscribes to every path of the self
+vessel. The vessel's position (`navigation.position`) counts as the device that sent it being
+heard, and is never kept.
+
+### `SignalKDevice`
+
+| Field | |
+|---|---|
+| `id` | Stable for as long as the source runs: the first source reference the device was seen by, such as `can0.43` or `simulator.sounder`. |
+| `label`, `type` | The source's label and type as the server gives them (`can0`, `NMEA2000`; `simulator`, `plugin`). |
+| `name` | The device's NMEA 2000 NAME (its `canName`, 16 hex digits), when the server gives it. |
+| `address` | Its current address on the bus (0 to 253). |
+| `manufacturer`, `product`, `productCode`, `serialNumber`, `softwareVersion` | From its product information (PGN 126996) and address claim, when given. |
+| `deviceInstance`, `deviceFunction`, `deviceClass` | From its address claim, when given. |
+| `sourceRefs` | Every source reference it has been seen by, such as `can0.43` and later `can0.51`. |
+| `values` | Its latest value on each path: `{ value, timestamp, receivedAt }`. `timestamp` is the server's; `receivedAt` is when it arrived, on the stream's clock. |
+| `notifications` | Notifications on the paths it sends (or that it raised): `{ state, message, method, timestamp }`, keyed by the path under `notifications.`. |
+| `lastHeard` | When it last sent a value with a current timestamp, on the stream's clock (milliseconds). |
+| `intervalMs` | The usual gap between its updates, learnt from their timestamps. |
+| `quietAfterMs` | How long without news makes it quiet: `quietAfterIntervals` times `intervalMs`, and at least `quietMinMs`. |
+| `state` | See below. |
+| `faults` | What makes it faulting: `{ kind: 'notification', path, state, message }` or `{ kind: 'stale', path, timestamp }`. |
+
+A device's identity is its NAME where the server gives one, and its source label otherwise. A
+device that moves to a new address keeps its `id`, NAME and product details, and gains the new
+reference in `sourceRefs`. If another device takes the old address, that one is a new device.
+The server's own sources (`defaults`, `courseApi`, `signalk-server` and the like) are not devices.
+
+### States
+
+| State | |
+|---|---|
+| `live` | Heard within `quietAfterMs`, with no fault. |
+| `quiet` | Not heard for `quietAfterMs`. A device in the sources tree that has not been heard since the source connected starts quiet. |
+| `back` | Heard again after being quiet, for `quietAfterMs` after it came back; then `live`. |
+| `faulting` | Heard, and either a notification on one of its paths is in any state but `normal` or `nominal`, or one of its values keeps arriving with the same old timestamp (a stale sensor). It outranks `back`; a device that is not heard at all is `quiet` instead. |
+
+Time is the stream's own clock: the server's timestamps, carried forward by the local clock between
+messages, so a server whose clock differs from the viewer's does not make every device quiet. The
+clock stops while the connection is down, and on reconnecting each device that was not quiet is
+given a fresh `quietAfterMs`, so a dropped connection does not make devices quiet, or `back` once
+it returns.

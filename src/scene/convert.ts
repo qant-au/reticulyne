@@ -168,7 +168,8 @@ const itemToObject = (item: ModelItem): SceneObject => {
     element: item.element,
     props: item.props,
     ports: item.ports,
-    links: item.links
+    links: item.links,
+    device: item.device
   });
 };
 
@@ -183,7 +184,8 @@ export const objectToModelItem = (object: SceneObject): ModelItem => {
     element: object.element,
     props: object.props,
     ports: object.ports,
-    links: object.links
+    links: object.links,
+    device: object.device
   });
 };
 
@@ -205,7 +207,8 @@ export const modelToSceneUpdate = (
       'element',
       'props',
       'ports',
-      'links'
+      'links',
+      'device'
     ],
     preserve: {
       connector: ['connection']

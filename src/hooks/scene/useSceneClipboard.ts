@@ -47,9 +47,11 @@ export const useSceneClipboard = ({
             target.id
           );
           const newId = generateId();
+          // A copy is a second thing, not the device the original is.
+          const { device: _device, ...copied } = modelItem.value;
           const afterModel = reducers.createModelItem(
             {
-              ...modelItem.value,
+              ...copied,
               id: newId,
               name: copyName(modelItem.value.name)
             },
@@ -375,9 +377,11 @@ export const useSceneClipboard = ({
                 return i.id === entry.viewItem.id;
               });
             });
+            // A cut and pasted node is still its device; a copy is not.
+            const { device: _device, ...copied } = entry.modelItem;
             const afterModel = reducers.createModelItem(
               {
-                ...entry.modelItem,
+                ...(originalExists ? copied : entry.modelItem),
                 id: newId,
                 name: originalExists
                   ? copyName(entry.modelItem.name)

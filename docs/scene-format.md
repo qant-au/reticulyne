@@ -102,7 +102,13 @@ interface SceneObject {
   props?: Record<string, string | number | boolean>; // max 50 keys
   ports?: Port[];         // where connections attach; ids unique within the object
   links?: ExternalLink[]; // links back to external tools
+  device?: DeviceLink;    // the device on a boat's bus this object is
 }
+
+// Exactly one of the two.
+type DeviceLink =
+  | { name: string }      // its NMEA 2000 NAME: 16 lowercase hex digits
+  | { source: string };   // else its Signal K source reference, max 100
 
 interface Port {
   id: Id;                 // e.g. 'eth1', '24', 'psu-a'
@@ -142,6 +148,27 @@ interface Port {
 - **`props`** holds the facts about the thing: an IP address, a MAC, a serial number, a
   port count. Flat, and scalar values only, so that every tool can show and edit it as
   a table without knowing what the keys mean.
+- **`device`** says which device on a boat's bus this object is, as a
+  [Signal K](https://signalk.org) server knows it, so an editor can show the device's state
+  on it. It names the device by its **NMEA 2000 NAME** (the 64-bit name from its address
+  claim, PGN 60928, written as 16 lowercase hex digits) where the server gives one, since that
+  stays the same when the device moves to another address; otherwise by its **Signal K source
+  reference**, the `$source` its data arrives with, such as `can0.43` or
+  `simulator.sounder`. A device the link names that is not on the bus right now leaves the
+  object as it is. Copying an object does not copy its link: the copy is a second thing.
+
+  ```json
+  {
+    "format": "reticulyne-scene",
+    "version": 2,
+    "id": "boat",
+    "objects": [
+      { "id": "gps", "element": "gps-receiver", "name": "GPS", "device": { "name": "c0788c00e7e04312" } },
+      { "id": "depth", "element": "depth-transducer", "name": "Depth", "device": { "source": "simulator.sounder" } }
+    ]
+  }
+  ```
+
 - **`ports`** are the points a connection can attach to: a switch's ports, a patch
   panel's sockets, a device's power inlets. An object lists only the ports it needs;
   a connection to an object with no ports attaches to the object as a whole.
@@ -851,7 +878,7 @@ And no object is placed twice in one view.
 - Migrations are append-only: never edit a released one.
 - Readers accept every version they have a migration for, and refuse anything newer.
 - **Before 1.0, optional additions stay within version 2.** No compatibility is
-  promised before 1.0, so icon `flatUrl`, object `iconOverride` and scene
+  promised before 1.0, so icon `flatUrl`, object `iconOverride` and `device`, and scene
   `externalPacks` were added without a bump. The rule above applies from 1.0.
 - **Version 2** adds [mounting and facing](#mounting-and-facing-version-2): placement
   `mountFrom`, `mountOn` and `mirror.z`, and gives `mountMm` a meaning that depends on

@@ -19,7 +19,9 @@ export const modelItemSchema = z
     element: sceneObjectSchema.shape.element,
     props: sceneObjectSchema.shape.props,
     ports: sceneObjectSchema.shape.ports,
-    links: sceneObjectSchema.shape.links
+    links: sceneObjectSchema.shape.links,
+    // The device on the bus this node is (docs/scene-format.md).
+    device: sceneObjectSchema.shape.device
   })
   .strict();
 

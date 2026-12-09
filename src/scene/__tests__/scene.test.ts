@@ -353,7 +353,8 @@ describe('scene -> model -> scene', () => {
       'element',
       'props',
       'ports',
-      'links'
+      'links',
+      'device'
     ]);
     // Layers are Reticulyne's now, so only connection is kept.
     expect(update.preserve).toEqual({ connector: ['connection'] });

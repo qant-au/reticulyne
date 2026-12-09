@@ -150,6 +150,15 @@ export const iconOverrideSchema = z
     { message: 'An icon override needs a url or a flatUrl' }
   );
 
+// The device on a boat's bus this object is, as a Signal K server knows it:
+// by its NMEA 2000 NAME (the 64-bit address claim, as 16 lowercase hex
+// digits) where it has one, else by its Signal K source reference
+// (`$source`, such as 'can0.43' or 'simulator.sounder').
+export const deviceLinkSchema = z.union([
+  z.strictObject({ name: z.string().regex(/^[0-9a-f]{16}$/) }),
+  z.strictObject({ source: z.string().min(1).max(SCENE_LIMITS.NAME) })
+]);
+
 export const sceneObjectSchema = z.strictObject({
   id: idSchema,
   element: z.string().min(1).max(SCENE_LIMITS.NAME).optional(),
@@ -160,7 +169,8 @@ export const sceneObjectSchema = z.strictObject({
   tags: z.array(z.string().min(1).max(40)).max(SCENE_LIMITS.TAGS).optional(),
   props: props.optional(),
   ports: z.array(portSchema).max(SCENE_LIMITS.PORTS).optional(),
-  links: links.optional()
+  links: links.optional(),
+  device: deviceLinkSchema.optional()
 });
 
 export const connectionSchema = z.strictObject({
@@ -470,6 +480,7 @@ export const sceneSchema = z.preprocess(
 export type Scene = z.infer<typeof sceneShapeSchema>;
 export type SceneObject = z.infer<typeof sceneObjectSchema>;
 export type IconOverride = z.infer<typeof iconOverrideSchema>;
+export type DeviceLink = z.infer<typeof deviceLinkSchema>;
 export type Port = z.infer<typeof portSchema>;
 export type Connection = z.infer<typeof connectionSchema>;
 export type ExternalLink = z.infer<typeof externalLinkSchema>;

@@ -656,3 +656,44 @@ test('redaction stands an item on the floor when its support is removed', () => 
     { object: 'lamp', floor: 'f', x: 0, y: 0, mountFrom: 'floor' }
   ]);
 });
+
+// A device link (docs/scene-format.md): the NMEA 2000 NAME, or the source.
+describe('device links', () => {
+  const withDevice = (device: unknown) => {
+    return {
+      format: 'reticulyne-scene',
+      version: 2,
+      id: 's',
+      objects: [{ id: 'a', device }]
+    };
+  };
+
+  test('a NAME or a source reference is valid', () => {
+    assert.equal(
+      validateScene(withDevice({ name: 'c0788c00e7e04312' })).ok,
+      true
+    );
+    assert.equal(validateScene(withDevice({ source: 'can0.43' })).ok, true);
+  });
+
+  test('a NAME that is not 16 lowercase hex digits is refused', () => {
+    for (const name of ['C0788C00E7E04312', 'c0788c00e7e0431', 'not-a-name']) {
+      assert.equal(validateScene(withDevice({ name })).ok, false, name);
+    }
+  });
+
+  test('both, neither or another key is refused', () => {
+    for (const device of [
+      { name: 'c0788c00e7e04312', source: 'can0.43' },
+      {},
+      { address: 43 },
+      { source: '' }
+    ]) {
+      assert.equal(
+        validateScene(withDevice(device)).ok,
+        false,
+        JSON.stringify(device)
+      );
+    }
+  });
+});

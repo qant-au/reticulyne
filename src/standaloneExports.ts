@@ -139,3 +139,33 @@ export type {
   MermaidIssueCode,
   MermaidShape
 } from 'src/mermaid';
+
+// Devices on a boat's bus (docs/api.md, Devices on the bus): linking nodes to
+// the devices a Signal K source finds, the catalogue item each device is, and
+// a starting layout of the bus for a boat with no diagram yet. The source
+// itself is @reticulyne/editor/signalk.
+export {
+  STARTING_LAYOUT_NOTE,
+  startingLayout,
+  type StartingDevice,
+  type StartingLayout,
+  type UnmatchedDevice
+} from 'src/devices/starting';
+export {
+  catalogueItemFor,
+  itemForPath,
+  type CatalogueMatch
+} from 'src/devices/catalogue';
+export {
+  autoLinks,
+  busReport,
+  deviceFor,
+  deviceFromProps,
+  deviceTitle,
+  linkMatches,
+  linkTo,
+  type BusReport,
+  type LinkedNode
+} from 'src/devices/link';
+export type { DeviceSource } from 'src/devices/types';
+export { deviceLinkSchema, type DeviceLink } from 'src/core';

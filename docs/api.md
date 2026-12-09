@@ -46,7 +46,7 @@ Every prop is optional.
 | `showAlignmentGuides` | `boolean` | `true` | While dragging, draw a guide to the nearest other item on the same tile X or Y line. Items already sit on whole tiles, so there is no separate snap setting. |
 | `showMiniMap` | `boolean` | `undefined` (shown in `EDITABLE`) | The overview map, bottom-right: the whole diagram with the visible area outlined; click or drag in it to move the view. `true` / `false` force it on or off in any mode. |
 | `onIconUpload` | `(file: File) => Promise<{ url: string; name?: string }>` | `undefined` | Adds **Upload icon** to the icon picker (editable diagrams only). Receives the chosen SVG, PNG, JPEG, GIF or WebP file (at most 200 KB), stores it, and resolves with its URL; the icon joins a **My icons** collection saved in the diagram and is armed for placing. Reject with an `Error` to show its message in the picker. The same URL uploaded twice is one icon. Pass the exported `readIconAsDataUrl` to embed the file in the diagram JSON with no server (files up to about 48 KB). Sanitising SVG is the host's job (see SECURITY.md). An `iconCollections` allow-list keeps My icons; only a `deny` entry drops it. |
-| `deviceSource` | `DeviceSource` | `undefined` | The devices on a boat's bus, live: a [Signal K source](#signal-k-source), or anything with its `devices()` and `subscribe()`. Nodes can then be linked to devices, and an empty diagram drawn as a starting layout of the bus; see [Devices on the bus](#devices-on-the-bus). The editor reads it and never starts or stops it. |
+| `deviceSource` | `DeviceSource` | `undefined` | The devices on a boat's bus, live: a [Signal K source](#signal-k-source), or anything with its `devices()` and `subscribe()`. Nodes can then be linked to devices, and show them [live](#live-devices), and an empty diagram drawn as a starting layout of the bus; see [Devices on the bus](#devices-on-the-bus). The editor reads it and never starts or stops it. |
 | `onDiagramReplaced` | `() => void` | `undefined` | Called after the user replaces the whole diagram from inside the editor (**New from template** or **Clear**). A host that stores diagrams by id should treat what follows as a new diagram, or its next save overwrites the one that was open. |
 | `iconPacks` | `{ pack: IconPack; removable?: boolean; origin?: 'app' \| 'user' }[]` | `[]` | Icon packs to load: each pack's icons join the library, its devices with ports join the palette and its own media join the catalogue's. `removable: false` locks a pack (no Remove, no install over it). `origin: 'user'` marks a pack the user installed and the host kept. See [Icon packs](icon-packs.md#loading-packs-in-code). |
 | `onIconPackInstall` | `(pack: IconPack) => void \| Promise<void>` | — | The user installed a pack in the **Icon packs** dialog (already validated and loaded). Keep it and pass it back in `iconPacks` as `origin: 'user'` if installs should outlast the page. A rejection is shown in the dialog. |
@@ -292,6 +292,7 @@ The package also re-exports from `src/standaloneExports.ts`:
   `TileOrigin`, `ItemReferenceType`. Use `import type` for these.
 
 - [Devices on the bus](#devices-on-the-bus): `startingLayout`, `STARTING_LAYOUT_NOTE`, `catalogueItemFor`, `itemForPath`, `linkTo`, `linkMatches`, `deviceFor`, `deviceFromProps`, `autoLinks`, `busReport`, `deviceTitle`, `deviceLinkSchema`, and the `DeviceSource`, `DeviceLink` and result types.
+- [Live devices](#live-devices): `keyReadings`, `READINGS`, `MAX_READINGS`, `LIVE_LOOK`, `DROP_STATES`, `liveState`, `nodeCatalogueItem`, `dropConnectors`, `pulseReversed`, `createPulseLimiter`, `PULSE_GAP_MS`, `PULSE_MS`.
 
 These can be imported either from the main entry (`@reticulyne/editor`) or from the standalone
 subpath (`@reticulyne/editor/standalone`). The standalone subpath omits the component itself
@@ -469,3 +470,39 @@ No new drawings are added for them.
 The rest is exported too, from the main entry and from `/standalone`: `catalogueItemFor(device)`
 and `itemForPath(path)` (the mapping), and `linkTo`, `linkMatches`, `deviceFor`,
 `deviceFromProps`, `autoLinks`, `busReport` and `deviceTitle` (linking).
+
+### Live devices
+
+While the source runs, each linked node shows its device live, in the isometric view and the
+flat one. It is drawn with the editor's [live dashboard](embedding.md#live-dashboards) parts, not
+a new kind of drawing: the node and connector indicator slots (beside any indicator the host
+passes) and the connector pulse overlay. So none of it is saved with the diagram, put on the
+undo stack or drawn into an export, and the diagram stays editable under it (it takes no
+pointer).
+
+- **The device's state** under the node, as a word and a shape as well as a colour, so it reads
+  without colour: `● Live`, `▲ Faulting`, `○ Quiet` (dashed), `↻ Back`, and `? Not heard`
+  (dashed) for a link no device on the bus answers. Hovering it says when the device was last
+  heard.
+- **On the node's drop to the backbone**, the same mark while the device is quiet or back, and
+  nothing otherwise. A node's drop is the connector from it, or, where the diagram says what its
+  connectors carry, its NMEA 2000 one. A device that comes back reads as back for one of its
+  quiet thresholds (at least ten seconds), then live.
+- **A pulse along the drop**, away from the node, when the device is heard: at most one every two
+  seconds per drop, so a device sending ten times a second reads as activity, and one sending
+  every five seconds pulses each time. None while it is quiet.
+- **A few values** under the state, at most three, picked by the node's catalogue item: depth
+  for a depth transducer, wind speed and angle for a wind instrument, engine speed, coolant and
+  oil for an engine gateway, battery voltage, current and charge, speed and course over ground,
+  heading, tank level and so on (`READINGS` has them all). A node drawn as a general item for a
+  source that sends for several kinds of device shows one value of each kind in turn. **Never
+  the position.**
+
+A frozen instrument (values that stop changing while their timestamps move on) reads as live:
+the stream gives nothing to tell it from a calm day (see
+[Signal K simulator data](signal-k-simulator.md#gone-quiet-or-faulting)), and its values simply
+stop moving.
+
+The parts are exported for a host that draws devices its own way: `keyReadings(item, device)`,
+`READINGS`, `LIVE_LOOK`, `liveState`, `nodeCatalogueItem`, `dropConnectors`, `pulseReversed`
+and `createPulseLimiter`.

@@ -912,7 +912,8 @@ The "host updates bypass undo" rule is deliberate: a poller calling `Connector.u
 Indicator output is host state, not diagram, so it is treated like any other
 runtime overlay:
 
-- **Exports leave it out, every one of them** (PNG, PDF, SVG and JSON). An export
+- **Exports leave it out, every one of them** (PNG, PDF, SVG and JSON), and a
+  connector pulse in flight with it. An export
   is a picture of the diagram, and it matches whatever the editor was showing
   only in what the model holds. A host that wants a status snapshot should write
   the status into the model first (a connector `color`, a node label) or capture

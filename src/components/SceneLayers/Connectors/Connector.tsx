@@ -297,27 +297,38 @@ export const Connector = ({
         )}
 
         {pulseOverlay?.pulseExpiresAt !== undefined && (
-          <GlyphRenderer
-            projection={projection}
-            // Re-key on pulseExpiresAt so a fresh pulse triggered
-            // mid-flight cleanly restarts the animation rather than
-            // letting the in-flight <animateMotion> linger and the
-            // glyph teleport.
-            key={pulseOverlay.pulseExpiresAt}
-            glyph={
-              (pulseOverlay.pulseGlyph as ConnectorGlyph) ?? connector.glyph
-            }
-            rotation={0}
-            fill={theme.palette.text.primary}
-            stroke={theme.palette.common.white}
-            strokeWidth={4}
-            motion={{
-              pathHref: `#${pathElementId}`,
-              durSeconds: (pulseOverlay.pulseDurationMs ?? 1500) / 1000,
-              reverse: connector.direction === 'END_TO_START',
-              repeatCount: 1
-            }}
-          />
+          // A pulse is live state, not diagram: an export leaves it out,
+          // as it does the host's indicators.
+          <g
+            data-host-indicator=""
+            data-testid="connector-pulse"
+            data-pulse={pulseOverlay.pulseExpiresAt}
+            data-connector={_connector.id}
+          >
+            <GlyphRenderer
+              projection={projection}
+              // Re-key on pulseExpiresAt so a fresh pulse triggered
+              // mid-flight cleanly restarts the animation rather than
+              // letting the in-flight <animateMotion> linger and the
+              // glyph teleport.
+              key={pulseOverlay.pulseExpiresAt}
+              glyph={
+                (pulseOverlay.pulseGlyph as ConnectorGlyph) ?? connector.glyph
+              }
+              rotation={0}
+              fill={theme.palette.text.primary}
+              stroke={theme.palette.common.white}
+              strokeWidth={4}
+              motion={{
+                pathHref: `#${pathElementId}`,
+                durSeconds: (pulseOverlay.pulseDurationMs ?? 1500) / 1000,
+                reverse:
+                  pulseOverlay.pulseReverse ??
+                  connector.direction === 'END_TO_START',
+                repeatCount: 1
+              }}
+            />
+          </g>
         )}
       </Svg>
     </Box>

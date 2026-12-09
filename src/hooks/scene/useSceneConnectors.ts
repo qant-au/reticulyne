@@ -77,7 +77,10 @@ export const useSceneConnectors = ({
   // that wires through historyStore). Auto-clears via setTimeout
   // so a poller calling this repeatedly always re-triggers cleanly.
   const pulseConnector = useCallback(
-    (id: string, opts?: { durationMs?: number; glyph?: string }) => {
+    (
+      id: string,
+      opts?: { durationMs?: number; glyph?: string; reverse?: boolean }
+    ) => {
       const durationMs = opts?.durationMs ?? 1500;
       const expiresAt = Date.now() + durationMs;
       const current = sceneActions.get();
@@ -87,7 +90,8 @@ export const useSceneConnectors = ({
           [id]: {
             pulseExpiresAt: expiresAt,
             pulseDurationMs: durationMs,
-            pulseGlyph: opts?.glyph
+            pulseGlyph: opts?.glyph,
+            pulseReverse: opts?.reverse
           }
         }
       });

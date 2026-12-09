@@ -92,6 +92,9 @@ export interface SceneConnectorOverlay {
   // for the duration of the animation. When undefined, the renderer
   // falls back to the connector's current `glyph` field.
   pulseGlyph?: string;
+  // Run the pulse end to start rather than as the connector's direction
+  // says: a device's pulse leaves the device, whichever end it is.
+  pulseReverse?: boolean;
 }
 
 export interface Scene {

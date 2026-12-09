@@ -18,6 +18,9 @@ import { loadRecording, ReplayServer } from './replay';
 const recording = loadRecording(
   join(__dirname, 'fixtures/simulator-faults.jsonl.gz')
 );
+// Replaying minutes of a recording takes seconds, more on a loaded machine.
+jest.setTimeout(30000);
+
 const LOGIN = { username: 'admin', password: 'sim-test-pass' };
 
 let server: ReplayServer;

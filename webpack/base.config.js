@@ -44,6 +44,12 @@ module.exports = {
         parser: { dataUrlCondition: { maxSize: 4 * 1024 } }
       },
       {
+        // A recorded Signal K run, for the Signal K example: emitted as a file
+        // and fetched at run time, so it never sits in a bundle.
+        test: /\.jsonl\.gz$/,
+        type: 'asset/resource'
+      },
+      {
         // MUI v9 ships ESM `.mjs` internals whose relative/bare imports omit
         // the file extension (e.g. `@mui/material/internal/Transition.mjs`
         // imports `react-transition-group/TransitionGroupContext`). Webpack 5

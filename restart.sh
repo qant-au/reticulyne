@@ -107,10 +107,12 @@ else
 
   echo "==> Building image \"$EXAMPLES_TAG\" (examples picker)"
   # Both variants share Dockerfile; the examples variant is selected
-  # via build args. Defaults in the Dockerfile match the main variant.
+  # via build args. Defaults in the Dockerfile match the main variant. The
+  # examples may connect to any server (the Signal K example's live mode).
   docker build -t "$EXAMPLES_TAG" \
     --build-arg WEBPACK_SCRIPT=docker:examples:build \
     --build-arg DIST_DIR=dist-docker-examples \
+    --build-arg "CONNECT_SRC='self' http: https: ws: wss:" \
     -f Dockerfile .
 
   echo "==> Starting container \"$EXAMPLES_NAME\" on host port $EXAMPLES_PORT"

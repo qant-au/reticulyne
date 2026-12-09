@@ -36,7 +36,8 @@ const EXAMPLE_NAMES = [
   'Connector pulse',
   'Node indicators',
   'Icon packs from code',
-  'Read-only viewer'
+  'Read-only viewer',
+  'Signal K'
 ];
 
 test.describe('examples-picker @ :2223', () => {

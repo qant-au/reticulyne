@@ -64,6 +64,15 @@ ARG DIST_DIR
 # `--chown` keeps the ownership consistent with the rest of the image.
 COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
 
+# Where the page may connect: its own origin for the editor. The examples
+# image widens it (restart.sh passes CONNECT_SRC) so the Signal K example can
+# reach a boat's server at the address the user gives it.
+ARG CONNECT_SRC="'self'"
+RUN if [ "$CONNECT_SRC" != "'self'" ]; then \
+      sed -i "s|connect-src 'self'|connect-src $CONNECT_SRC|g" /etc/nginx/conf.d/default.conf \
+      && grep -q "connect-src $CONNECT_SRC" /etc/nginx/conf.d/default.conf; \
+    fi
+
 COPY --from=build --chown=nginx:nginx /app/${DIST_DIR} /usr/share/nginx/html
 
 EXPOSE 8080

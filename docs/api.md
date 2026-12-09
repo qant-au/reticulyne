@@ -46,6 +46,7 @@ Every prop is optional.
 | `showAlignmentGuides` | `boolean` | `true` | While dragging, draw a guide to the nearest other item on the same tile X or Y line. Items already sit on whole tiles, so there is no separate snap setting. |
 | `showMiniMap` | `boolean` | `undefined` (shown in `EDITABLE`) | The overview map, bottom-right: the whole diagram with the visible area outlined; click or drag in it to move the view. `true` / `false` force it on or off in any mode. |
 | `onIconUpload` | `(file: File) => Promise<{ url: string; name?: string }>` | `undefined` | Adds **Upload icon** to the icon picker (editable diagrams only). Receives the chosen SVG, PNG, JPEG, GIF or WebP file (at most 200 KB), stores it, and resolves with its URL; the icon joins a **My icons** collection saved in the diagram and is armed for placing. Reject with an `Error` to show its message in the picker. The same URL uploaded twice is one icon. Pass the exported `readIconAsDataUrl` to embed the file in the diagram JSON with no server (files up to about 48 KB). Sanitising SVG is the host's job (see SECURITY.md). An `iconCollections` allow-list keeps My icons; only a `deny` entry drops it. |
+| `deviceSource` | `DeviceSource` | `undefined` | The devices on a boat's bus, live: a [Signal K source](#signal-k-source), or anything with its `devices()` and `subscribe()`. Nodes can then be linked to devices, and an empty diagram drawn as a starting layout of the bus; see [Devices on the bus](#devices-on-the-bus). The editor reads it and never starts or stops it. |
 | `onDiagramReplaced` | `() => void` | `undefined` | Called after the user replaces the whole diagram from inside the editor (**New from template** or **Clear**). A host that stores diagrams by id should treat what follows as a new diagram, or its next save overwrites the one that was open. |
 | `iconPacks` | `{ pack: IconPack; removable?: boolean; origin?: 'app' \| 'user' }[]` | `[]` | Icon packs to load: each pack's icons join the library, its devices with ports join the palette and its own media join the catalogue's. `removable: false` locks a pack (no Remove, no install over it). `origin: 'user'` marks a pack the user installed and the host kept. See [Icon packs](icon-packs.md#loading-packs-in-code). |
 | `onIconPackInstall` | `(pack: IconPack) => void \| Promise<void>` | — | The user installed a pack in the **Icon packs** dialog (already validated and loaded). Keep it and pass it back in `iconPacks` as `origin: 'user'` if installs should outlast the page. A rejection is shown in the dialog. |
@@ -290,6 +291,8 @@ The package also re-exports from `src/standaloneExports.ts`:
 - Their union types, **type-only**: `MainMenuOptions`, `AnchorPosition`, `LayerOrderingAction`,
   `TileOrigin`, `ItemReferenceType`. Use `import type` for these.
 
+- [Devices on the bus](#devices-on-the-bus): `startingLayout`, `STARTING_LAYOUT_NOTE`, `catalogueItemFor`, `itemForPath`, `linkTo`, `linkMatches`, `deviceFor`, `deviceFromProps`, `autoLinks`, `busReport`, `deviceTitle`, `deviceLinkSchema`, and the `DeviceSource`, `DeviceLink` and result types.
+
 These can be imported either from the main entry (`@reticulyne/editor`) or from the standalone
 subpath (`@reticulyne/editor/standalone`). The standalone subpath omits the component itself
 and is safe to import in Node environments (server-side validation, scripts).
@@ -391,3 +394,78 @@ messages, so a server whose clock differs from the viewer's does not make every 
 clock stops while the connection is down, and on reconnecting each device that was not quiet is
 given a fresh `quietAfterMs`, so a dropped connection does not make devices quiet, or `back` once
 it returns.
+
+## Devices on the bus
+
+Given a [Signal K source](#signal-k-source) as its `deviceSource`, the editor ties the diagram to
+the devices on the boat's bus. The source stays the host's: the editor reads it and never starts
+or stops it.
+
+```tsx
+import Reticulyne from '@reticulyne/editor';
+import { createSignalKSource } from '@reticulyne/editor/signalk';
+
+const source = createSignalKSource({ url: 'http://boat.local:3000' });
+source.start();
+
+<Reticulyne initialData={scene} deviceSource={source} />;
+```
+
+Anything with the source's `devices()` and `subscribe(listener)` will do (the `DeviceSource`
+type), so a host can feed the editor from somewhere other than Signal K.
+
+### Linking a node to a device
+
+A node's link is saved with the diagram, in the object's [`device`](scene-format.md#objects)
+field: `{ name }`, the device's NMEA 2000 NAME, where the server gives one, so the link holds
+when the device moves to another address; else `{ source }`, its Signal K source reference
+(`can0.43`, `simulator.sounder`).
+
+- **From the inspector.** A selected node's **Device on the bus** section shows the device it is
+  linked to (its product or source, its state, its address and when it was last heard, and any
+  fault), with **Unlink**; an unlinked node has **Link to a device**, listing every device the
+  source has found, with the node any of them is already linked to.
+- **Automatically.** A node with no link whose props carry a device's identity is linked to that
+  device as soon as the device is found: a NAME in `n2kName`, `canName` or `nmea2000Name`, a serial
+  number in `serialNumber` or `serial`, or a source reference in `signalkSource`. The identity
+  must match exactly one device that no other node links to. A node the user unlinks is not
+  linked again this session.
+- A copied node is not linked (it is a second thing); a cut and pasted one keeps its link.
+
+### The Devices on the bus button
+
+With a `deviceSource`, a **Devices on the bus** button joins the zoom row. Its badge counts what
+needs a look, and it opens a dialog listing:
+
+- **Not linked to a node**: each device no node links to, with its state, when it was last
+  heard, and the catalogue item it would be drawn as.
+- **Linked but not heard**: each linked node whose device is not on the bus, or has gone
+  `quiet`, with **Select**.
+
+### A starting layout
+
+For a boat with no diagram yet, the dialog offers **Draw a starting layout** while the diagram is
+empty. It replaces the diagram (as **New from template** does) with one NMEA 2000 backbone: a
+terminator, a tee for each device with the device on its drop, a power injector on a tee in the
+middle, and a terminator. Each device is drawn as its catalogue item, linked, with what the
+server said about it (`signalkSource`, `n2kName`, `address`, `manufacturer`, `product`,
+`serialNumber`) in its props. The data says nothing about how the bus is really cabled, so the
+diagram says it is a starting layout, in its description and in a note on the drawing.
+
+A device's catalogue item comes from the paths it sends, by the mapping in
+[Signal K simulator data](signal-k-simulator.md#matching-them-to-the-catalogue). A device no item
+matches is drawn as the closest general one, described as such, and listed in the dialog with why:
+
+| When | Drawn as |
+|---|---|
+| Its paths point to more than one kind of device (one source sending for several, as the simulator's `simulator` source does) | an `n2k-gateway` for an NMEA 2000 source, a `signalk-server` for a source inside the server (a plugin) |
+| Its one kind of device has no NMEA 2000 port in the catalogue (a thruster, an inverter charger) | an `n2k-gateway`, the gateway it reaches the bus through |
+| It sends only inside temperature or humidity, which has no catalogue item | a `weather-station` |
+| It sends nothing that matches, or nothing yet | as for several kinds |
+
+No new drawings are added for them.
+
+`startingLayout(devices)` does the same from code, returning `{ scene, devices, unmatched }`.
+The rest is exported too, from the main entry and from `/standalone`: `catalogueItemFor(device)`
+and `itemForPath(path)` (the mapping), and `linkTo`, `linkMatches`, `deviceFor`,
+`deviceFromProps`, `autoLinks`, `busReport` and `deviceTitle` (linking).

@@ -133,6 +133,12 @@ server's own sources.
 - **The radar is only a switch channel here.** Nothing on the stream says the radar is on the
   bus, so a `marine-radar` would be drawn from the switch, or not at all.
 
+The editor's starting layout uses this table (`itemForPath` and `catalogueItemFor`), one device
+per source. It does not split the simulator's one source into path groups, which would be
+working around gap 1 below: on the simulator it draws the sounder as a `depth-transducer` and
+everything else as one `signalk-server`, listed as matching no item. What it does with a device
+no item matches is in [the API reference](api.md#a-starting-layout).
+
 ## Faults on the Stream
 
 Every alarm the simulator raises goes out as `notifications.<path>` with `$source: simulator`,

@@ -48,8 +48,9 @@ down or out of reach, and it keeps trying), `unauthorized` (see below) or `stopp
 ## Logging In
 
 A server with security on refuses a viewer with no token. Give the source a user name and
-password, and it logs in (`POST /signalk/v1/auth/login`) before reading anything, and again
-whenever the token stops being accepted:
+password, and it logs in (`POST /signalk/v1/auth/login`) when the server refuses its first read,
+and again whenever the token stops being accepted. A server with security off is read without
+logging in. (So the browser's console shows one 401 on connecting to a server with security on.)
 
 ```ts
 createSignalKSource({

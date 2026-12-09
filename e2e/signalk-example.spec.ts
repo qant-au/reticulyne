@@ -205,10 +205,20 @@ test('Live server: connects to the address given, and logs in', async ({
   });
 
   await openExample(page);
+  const live: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/signalk/v1/')) live.push(r.url());
+  });
   await page
     .getByTestId('signalk-panel')
     .getByRole('button', { name: 'Live server', exact: true })
     .click();
+  // the form, and nothing asked of any server until Connect
+  await expect(page.getByTestId('signalk-connection')).toContainText(
+    "Give the server's address"
+  );
+  await page.waitForTimeout(1500);
+  expect(live).toEqual([]);
   const address = page
     .getByTestId('signalk-panel')
     .getByLabel('Server address');

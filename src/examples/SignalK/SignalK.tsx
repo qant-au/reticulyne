@@ -14,7 +14,7 @@ import {
   ToggleButtonGroup,
   Typography
 } from '@mui/material';
-import Reticulyne from 'src/Reticulyne';
+import Reticulyne, { useReticulyne } from 'src/Reticulyne';
 import { createSignalKSource, type SignalKSource } from 'src/signalk';
 import runUrl from 'src/signalk/__tests__/fixtures/simulator-faults.jsonl.gz';
 import { useExamplesThemeMode } from '../themeModeContext';
@@ -62,7 +62,8 @@ const JUMPS = [
 
 type Mode =
   | { kind: 'run'; from: number; key: number }
-  | { kind: 'live'; url: string; username?: string; password?: string };
+  // no url until the user connects
+  | { kind: 'live'; url?: string; username?: string; password?: string };
 
 // The recording is fetched once and kept.
 let runPromise: Promise<RecordedRun> | undefined;
@@ -100,6 +101,15 @@ const CONNECTION_TEXT: Record<string, string> = {
   unauthorized:
     'The server has security on: give a user name and password it accepts.',
   stopped: 'Stopped.'
+};
+
+// Fits the boat to the window once it is drawn.
+const FitOnLoad = () => {
+  const { fitToView } = useReticulyne();
+  useEffect(() => {
+    fitToView();
+  }, [fitToView]);
+  return null;
 };
 
 export const SignalK = () => {
@@ -143,7 +153,7 @@ export const SignalK = () => {
           if (!stopped)
             setLoadError(e instanceof Error ? e.message : String(e));
         });
-    } else {
+    } else if (mode.url) {
       begin(
         createSignalKSource({
           url: mode.url,
@@ -178,21 +188,24 @@ export const SignalK = () => {
   return (
     <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
       <Reticulyne
-        key={mode.kind === 'run' ? 'run' : `live:${mode.url}`}
+        key={mode.kind === 'run' ? 'run' : `live:${mode.url ?? ''}`}
         initialData={scene}
         deviceSource={source}
         themeMode={themeMode}
         onValidationError={onValidationError}
-      />
+      >
+        <FitOnLoad />
+      </Reticulyne>
       <Box
         data-testid="signalk-panel"
         sx={(t) => {
           return {
             position: 'absolute',
-            bottom: 144,
-            left: 16,
-            width: 380,
-            maxWidth: 'calc(100% - 32px)',
+            // on a phone, under the toolbar, clear of the examples button
+            top: { xs: 96, sm: 16 },
+            right: 16,
+            left: { xs: 16, sm: 'auto' },
+            width: { sm: 380 },
             p: 1.5,
             bgcolor:
               t.palette.mode === 'dark'
@@ -217,12 +230,10 @@ export const SignalK = () => {
                 if (kind === 'run')
                   setMode({ kind: 'run', from: 0, key: Date.now() });
                 if (kind === 'live') {
-                  setMode({
-                    kind: 'live',
-                    url: form.url,
-                    username: form.username,
-                    password: form.password
-                  });
+                  // shows the form; nothing connects until Connect
+                  setMode({ kind: 'live' });
+                  setSource(undefined);
+                  setPlayer(undefined);
                 }
               }}
             >
@@ -326,6 +337,9 @@ export const SignalK = () => {
             data-connection={connection}
           >
             {loadError ??
+              (!source && mode.kind === 'live'
+                ? "Give the server's address, and Connect."
+                : undefined) ??
               `${CONNECTION_TEXT[connection] ?? connection} ${count} device${count === '1' ? '' : 's'} found.${error && connection !== 'connected' ? ` ${error}` : ''}`}
           </Typography>
         </Stack>

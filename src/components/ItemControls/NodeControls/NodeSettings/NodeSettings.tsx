@@ -9,6 +9,7 @@ import { FloorLinksSection } from '../../components/FloorLinksSection';
 import { FloorPlanSection } from '../../components/FloorPlanSection';
 import { PropsPortsSection } from '../../components/PropsPortsSection';
 import { IconOverrideSection } from '../../components/IconOverrideSection';
+import { DeviceSection } from '../../components/DeviceSection';
 import { PanelSection } from 'src/kit';
 
 export type NodeUpdates = {
@@ -72,6 +73,12 @@ export const NodeSettings = ({
         item={modelItem}
         onChange={(iconOverride) => {
           onModelItemUpdated({ iconOverride });
+        }}
+      />
+      <DeviceSection
+        item={modelItem}
+        onChange={(device) => {
+          onModelItemUpdated({ device });
         }}
       />
       <PropsPortsSection itemId={node.id} />

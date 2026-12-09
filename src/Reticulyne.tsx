@@ -96,6 +96,7 @@ const App = ({
   onViewportChange,
   onIconUpload,
   onDiagramReplaced,
+  deviceSource,
   templates = TEMPLATES,
   catalogueItems = NO_CATALOGUE_ITEMS,
   iconPacks = NO_ICON_PACKS,
@@ -203,6 +204,10 @@ const App = ({
   useEffect(() => {
     uiStateActions.setOnDiagramReplaced(onDiagramReplaced);
   }, [onDiagramReplaced, uiStateActions]);
+
+  useEffect(() => {
+    uiStateActions.setDeviceSource(deviceSource);
+  }, [deviceSource, uiStateActions]);
 
   useEffect(() => {
     uiStateActions.setTemplates(templates);

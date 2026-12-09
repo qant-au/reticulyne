@@ -14,6 +14,7 @@
 // Split out under QUA4-10. EDITOR_MODE_MAPPING + getEditorModeMapping
 // have moved to src/utils/editorModeMapping.ts.
 
+import { DeviceAutoLink } from 'src/components/BusDevices/DeviceAutoLink';
 import { OpenNotice } from 'src/components/OpenNotice/OpenNotice';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, useTheme } from '@mui/material';
@@ -141,6 +142,7 @@ export const UiOverlay = () => {
         <MiniMap />
         <IconPalette />
         <OpenNotice />
+        <DeviceAutoLink />
       </Box>
       <DialogLayer
         mode={mode}

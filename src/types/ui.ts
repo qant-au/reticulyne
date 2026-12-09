@@ -29,7 +29,10 @@ export const DialogTypeEnum = {
   EXPORT_MERMAID: 'EXPORT_MERMAID',
   IMPORT_MERMAID: 'IMPORT_MERMAID',
   // The icon packs loaded: install from a file, remove.
-  ICON_PACKS: 'ICON_PACKS'
+  ICON_PACKS: 'ICON_PACKS',
+  // The devices on the bus: those nobody has linked, the linked nodes not
+  // heard from, and a starting layout for an empty diagram.
+  BUS_DEVICES: 'BUS_DEVICES'
 } as const;
 
 export const LayerOrderingActionOptions = {

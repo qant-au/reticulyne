@@ -56,6 +56,8 @@ const { Provider, useStore } = createContextualStore<UiStateStore>(() => {
       patchQueue: [],
       onSave: undefined,
       onIconUpload: undefined,
+      deviceSource: undefined,
+      autoLinkSkips: [],
       onDiagramReplaced: undefined,
       loadGeneration: 0,
       sceneContext: freshSceneContext(),
@@ -338,6 +340,15 @@ const { Provider, useStore } = createContextualStore<UiStateStore>(() => {
         },
         setOpenNotice: (openNotice) => {
           set({ openNotice });
+        },
+        setDeviceSource: (deviceSource) => {
+          set({ deviceSource });
+        },
+        skipAutoLink: (nodeId) => {
+          const skips = get().autoLinkSkips;
+          if (!skips.includes(nodeId)) {
+            set({ autoLinkSkips: [...skips, nodeId] });
+          }
         },
         setOnIconUpload: (onIconUpload) => {
           set({ onIconUpload });

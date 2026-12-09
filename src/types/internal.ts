@@ -5,6 +5,7 @@
 // (`standaloneExports.ts`) re-exports the barrel only selectively, so none
 // of these names leak into the package's `.d.ts` — in particular the
 // `*Store` types that expose `zustand.StoreApi` stay private.
+import type { DeviceSource } from 'src/devices/types';
 import { StoreApi } from 'zustand';
 import {
   EditorModeEnum,
@@ -369,6 +370,10 @@ export interface UiState {
   // 2.13: host icon upload; the picker's Upload button shows when set.
   onIconUpload: IconUploadHandler | undefined;
   onDiagramReplaced: (() => void) | undefined;
+  // The devices on a boat's bus (the deviceSource prop), and the nodes the
+  // user unlinked this session, which are not linked again automatically.
+  deviceSource: DeviceSource | undefined;
+  autoLinkSkips: string[];
   // Bumped by every load, whichever useInitialDataManager ran it, so the
   // save status can re-baseline (isReady alone does not change between
   // two loads: both of its flips land in one render).
@@ -494,6 +499,8 @@ export interface UiStateActions {
   setOnSave: (onSave: SaveHandler | undefined) => void;
   setOnIconUpload: (handler: IconUploadHandler | undefined) => void;
   setOnDiagramReplaced: (handler: (() => void) | undefined) => void;
+  setDeviceSource: (source: DeviceSource | undefined) => void;
+  skipAutoLink: (nodeId: string) => void;
   markLoaded: () => void;
   setSceneContext: (context: SceneContext) => void;
   announce: (text: string) => void;

@@ -67,6 +67,12 @@ const ImportMermaidDialog = lazy(() => {
   );
 });
 
+const BusDevicesDialog = lazy(() => {
+  return import('src/components/BusDevices/BusDevicesDialog').then((m) => {
+    return { default: m.BusDevicesDialog };
+  });
+});
+
 const ConnectToDialog = lazy(() => {
   return import('src/components/ConnectToDialog/ConnectToDialog').then((m) => {
     return { default: m.ConnectToDialog };
@@ -124,6 +130,9 @@ export const DialogLayer = ({
           <ImportMermaidDialog onClose={onCloseDialog} />
         )}
         {dialog === 'ICON_PACKS' && <IconPacksDialog onClose={onCloseDialog} />}
+        {dialog === 'BUS_DEVICES' && (
+          <BusDevicesDialog onClose={onCloseDialog} />
+        )}
         {dialog === 'KEYBOARD_SHORTCUTS' && (
           <KeyboardShortcutsDialog onClose={onCloseDialog} />
         )}

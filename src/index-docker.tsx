@@ -11,6 +11,7 @@ import { icons, colors } from './examples/initialData';
 import { DiagramShell } from './docker/DiagramShell';
 import { openLocalStore, type PackStore } from './docker/store/localStore';
 import type { IconPackEntry } from 'src/icons/packRegistry';
+import { createSignalKSource } from 'src/signalk';
 
 // E2E test hook. The Playwright suite injects this global via
 // `page.addInitScript(...)` BEFORE navigation, so the docker editor
@@ -60,6 +61,8 @@ declare global {
        * window.__RETICULYNE_E2E_EVENTS__ as [name, id] pairs.
        */
       recordEvents?: boolean;
+      /** Read the devices on a boat's bus from this Signal K server. */
+      signalk?: { url: string; username?: string; password?: string };
     };
     __RETICULYNE_E2E_SAVES__?: unknown[];
     __RETICULYNE_E2E_EVENTS__?: [string, string][];
@@ -115,12 +118,20 @@ const enableAnimation =
   e2eConfig?.enableAnimation ??
   new URLSearchParams(window.location.search).get('animate') === '1';
 
+// The devices on a boat's bus, from a Signal K server, for the e2e suite.
+// The image's CSP allows connections to its own origin only.
+const deviceSource = e2eConfig?.signalk
+  ? createSignalKSource(e2eConfig.signalk)
+  : undefined;
+deviceSource?.start();
+
 // APP-01: the editor runs inside the diagram shell (saved diagrams in the
 // browser's IndexedDB). The e2e hook's settings pass straight through to it.
 const editorProps = {
   editorMode,
   ...(e2eConfig?.iconPacks ? { iconPacks: e2eConfig.iconPacks } : {}),
   enableAnimation,
+  ...(deviceSource ? { deviceSource } : {}),
   ...(e2eConfig?.showLabels === undefined
     ? {}
     : { showLabels: e2eConfig.showLabels }),

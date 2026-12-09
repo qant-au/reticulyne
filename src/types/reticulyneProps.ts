@@ -9,6 +9,7 @@ import type { CatalogueItem } from 'src/catalogue/schema';
 import type { IconPack } from 'src/icons/pack';
 import type { IconPackEntry, IconPackUsage } from 'src/icons/packRegistry';
 import type { Scene } from 'src/core';
+import type { DeviceSource } from 'src/devices/types';
 
 export type NodeIndicatorComponent = (props: {
   item: ModelItem;
@@ -128,6 +129,17 @@ export interface ReticulyneProps {
    * auto-save) overwrites the one that was open.
    */
   onDiagramReplaced?: () => void;
+  /**
+   * The devices on a boat's bus, live: a Signal K source
+   * (`createSignalKSource` from `@reticulyne/editor/signalk`), or anything
+   * with its `devices()` and `subscribe()`. With it, a node can be linked
+   * to a device from the inspector, nodes that carry a device's identity are
+   * linked automatically, the Devices button lists the devices nobody has
+   * linked and the linked nodes not heard from, and an empty diagram can be
+   * drawn as a starting layout of the bus. The editor does not start or
+   * stop it. See docs/api.md.
+   */
+  deviceSource?: DeviceSource;
   /**
    * 2.14: the starter diagrams "New from template" offers. Default: the
    * bundled `TEMPLATES` (blank, three-tier web, AWS, Kubernetes, office

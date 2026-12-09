@@ -169,3 +169,25 @@ export {
 } from 'src/devices/link';
 export type { DeviceSource } from 'src/devices/types';
 export { deviceLinkSchema, type DeviceLink } from 'src/core';
+// Linked devices live on the diagram (docs/api.md, Live devices): the values
+// shown with each node by catalogue item, how each state reads, which
+// connectors are a node's drop, and the pulse limit.
+export {
+  MAX_READINGS,
+  READINGS,
+  keyReadings,
+  type Reading
+} from 'src/devices/readings';
+export {
+  DROP_STATES,
+  LIVE_LOOK,
+  PULSE_GAP_MS,
+  PULSE_MS,
+  createPulseLimiter,
+  dropConnectors,
+  liveState,
+  nodeCatalogueItem,
+  pulseReversed,
+  type LiveLook,
+  type LiveState
+} from 'src/devices/live';

@@ -82,6 +82,9 @@ editor that breaks one of these flows fails the recording.
 - **Live dashboards.** Animate connectors, fire signal pulses and overlay your own
   status indicators from a poller or a websocket. See
   [Live dashboards](docs/embedding.md#live-dashboards).
+- **A boat's NMEA 2000 network, live from Signal K.** Link the nodes to the devices on the bus,
+  draw a starting diagram from what the server knows, and see each device live, quiet, back or
+  faulting, with its key values. See [Signal K](docs/signal-k.md).
 
 ## Getting started
 
@@ -117,6 +120,7 @@ for versions and browser support. To run the editor on its own instead, see
 - [Icon packs](docs/icon-packs.md): icons with isometric and flat drawings, bundled and your own
 - [Scene format](docs/scene-format.md): the file format
 - [Mermaid](docs/mermaid.md): flowcharts in and out, every shape, link and error
+- [Signal K](docs/signal-k.md): connecting to a boat's server, linking nodes, the starting diagram, the states, recording a run
 - [Read-only viewer](docs/viewer.md): draw a diagram on any page, with no React
 - [Keyboard shortcuts](docs/keymap.md): the full keymap
 - [Standalone Docker](docs/docker.md): run the editor as a self-hosted app

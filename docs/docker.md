@@ -22,7 +22,7 @@ The repo ships **two** standalone image variants, both built from a single `Dock
 | `reticulyne` | `reticulyne` | `src/index-docker.tsx` | `2222` | Single full-screen `<Reticulyne>` component. Intended for production-shaped deployments where the editor IS the page. |
 | `reticulyne-examples` | `reticulyne-examples` | `src/index.tsx` | `2223` | Examples-picker UI: the basic editor, debug tools, read-only mode, a live dashboard, connector animations, connector pulses and node indicators. Useful for showcasing the embedding modes and for hand-testing in a browser. |
 
-The Dockerfile defaults match the main editor variant. The examples variant is selected at build time via `--build-arg WEBPACK_SCRIPT=docker:examples:build --build-arg DIST_DIR=dist-docker-examples` (which `restart.sh` does automatically). Both variants use the same `docker/nginx.conf` and the same `nginxinc/nginx-unprivileged:1.30-alpine` runtime base, so security headers, CSP, gzip, and cache discipline apply identically.
+The Dockerfile defaults match the main editor variant. The examples variant is selected at build time via `--build-arg WEBPACK_SCRIPT=docker:examples:build --build-arg DIST_DIR=dist-docker-examples` (which `restart.sh` does automatically). Both variants use the same `docker/nginx.conf` and the same `nginxinc/nginx-unprivileged:1.30-alpine` runtime base, so security headers, CSP, gzip, and cache discipline apply identically, with one difference: the examples image is built with `--build-arg "CONNECT_SRC='self' http: https: ws: wss:"`, which lets its pages connect to any server, for the Signal K example's **Live server**. The editor image keeps `connect-src 'self'`.
 
 Skip the examples container with `NO_EXAMPLES=1 bash restart.sh` if you only want the main editor up.
 

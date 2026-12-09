@@ -71,6 +71,10 @@ import {
 } from 'src/mermaid';
 import { leanIcons, sceneFromModel, type LoadHints } from 'src/scene';
 import { ReticulyneErrorBoundary } from 'src/components/ReticulyneErrorBoundary/ReticulyneErrorBoundary';
+import {
+  withDeviceDropIndicator,
+  withDeviceNodeIndicator
+} from 'src/components/DeviceLive/DeviceLive';
 
 const App = ({
   initialData,
@@ -339,12 +343,22 @@ const App = ({
   }, [showLabels, uiStateActions]);
 
   useEffect(() => {
-    uiStateActions.setNodeIndicatorComponent(nodeIndicatorComponent);
-  }, [nodeIndicatorComponent, uiStateActions]);
+    // With a device source, each linked node's device is drawn live in the
+    // same slot as the host's indicator (docs/api.md, Live devices).
+    uiStateActions.setNodeIndicatorComponent(
+      deviceSource
+        ? withDeviceNodeIndicator(nodeIndicatorComponent)
+        : nodeIndicatorComponent
+    );
+  }, [nodeIndicatorComponent, deviceSource, uiStateActions]);
 
   useEffect(() => {
-    uiStateActions.setConnectorIndicatorComponent(connectorIndicatorComponent);
-  }, [connectorIndicatorComponent, uiStateActions]);
+    uiStateActions.setConnectorIndicatorComponent(
+      deviceSource
+        ? withDeviceDropIndicator(connectorIndicatorComponent)
+        : connectorIndicatorComponent
+    );
+  }, [connectorIndicatorComponent, deviceSource, uiStateActions]);
 
   useEffect(() => {
     uiStateActions.setHighlightedItemId(highlightedItemId);

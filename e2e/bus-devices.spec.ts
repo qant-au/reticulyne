@@ -59,7 +59,9 @@ const fakeServer = async (page: Page) => {
               $source: 'simulator.sounder',
               source: { label: 'simulator', type: 'plugin', src: 'sounder' },
               timestamp,
-              values: [{ path: 'environment.depth.belowTransducer', value: 4.2 }]
+              values: [
+                { path: 'environment.depth.belowTransducer', value: 4.2 }
+              ]
             },
             {
               $source: 'simulator',
@@ -81,12 +83,13 @@ const open = async (page: Page, objects: unknown[], placements: unknown[]) => {
   await fakeServer(page);
   await page.addInitScript(
     (data) => {
-      (window as unknown as { __RETICULYNE_E2E__: unknown }).__RETICULYNE_E2E__ =
-        {
-          initialData: data,
-          signalk: { url: window.location.origin },
-          save: { autoSaveDebounce: 200 }
-        };
+      (
+        window as unknown as { __RETICULYNE_E2E__: unknown }
+      ).__RETICULYNE_E2E__ = {
+        initialData: data,
+        signalk: { url: window.location.origin },
+        save: { autoSaveDebounce: 200 }
+      };
     },
     {
       format: 'reticulyne-scene',
@@ -106,11 +109,11 @@ const open = async (page: Page, objects: unknown[], placements: unknown[]) => {
 // The device link of each object in the last save.
 const savedLinks = async (page: Page) => {
   return page.evaluate(() => {
-    const saves = (window as unknown as { __RETICULYNE_E2E_SAVES__?: unknown[] })
-      .__RETICULYNE_E2E_SAVES__;
+    const saves = (
+      window as unknown as { __RETICULYNE_E2E_SAVES__?: unknown[] }
+    ).__RETICULYNE_E2E_SAVES__;
     const last = saves?.[saves.length - 1] as
-      | { objects: { id: string; device?: unknown }[] }
-      | undefined;
+      { objects: { id: string; device?: unknown }[] } | undefined;
     return Object.fromEntries(
       (last?.objects ?? []).map((o) => {
         return [o.id, o.device ?? null];
@@ -187,9 +190,7 @@ test('a node is linked to a device from the inspector, and unlinked', async ({
   // Unlinking the wind node keeps it unlinked, though its props still name
   // the device, and the dialog lists that device as not linked.
   await selectNode(page, 'Wind');
-  await expect(page.getByTestId('device-section')).toContainText(
-    'simulator'
-  );
+  await expect(page.getByTestId('device-section')).toContainText('simulator');
   await page.getByRole('button', { name: 'Unlink' }).click();
   await expect(page.getByTestId('device-section')).toContainText(
     'Not linked to a device.'

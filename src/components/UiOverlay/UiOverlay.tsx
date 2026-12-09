@@ -15,6 +15,7 @@
 // have moved to src/utils/editorModeMapping.ts.
 
 import { DeviceAutoLink } from 'src/components/BusDevices/DeviceAutoLink';
+import { DevicePulses } from 'src/components/DeviceLive/DevicePulses';
 import { OpenNotice } from 'src/components/OpenNotice/OpenNotice';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, useTheme } from '@mui/material';
@@ -143,6 +144,7 @@ export const UiOverlay = () => {
         <IconPalette />
         <OpenNotice />
         <DeviceAutoLink />
+        <DevicePulses />
       </Box>
       <DialogLayer
         mode={mode}

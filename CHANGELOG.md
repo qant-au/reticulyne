@@ -14,6 +14,8 @@ potentially breaking and read the release notes before upgrading.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-21
+
 ### Added
 
 - **A boat's NMEA 2000 network, live from Signal K** ([docs/signal-k.md](docs/signal-k.md)).
@@ -49,7 +51,7 @@ potentially breaking and read the release notes before upgrading.
 
 ### Security
 
-- **Dependencies.** `zod` now requires `^4.6.7` (GHSA-mrhx-c7xc-m3w5). The lockfile takes `dompurify` 3.4.17, `happy-dom` 21.0.4 under `@tiptap/html` (by a scoped override, since `@tiptap/html` still declares `^20`), and `mermaid` 12.2.0, `fast-uri` 3.1.9, `qs` 6.17.0 and `body-parser` 2.4.0 in the dev tree. `npm audit --omit=dev` is clean.
+- **Dependencies.** `zod` now requires `^4.6.7` (GHSA-mrhx-c7xc-m3w5). The lockfile takes `dompurify` 3.5.2, `ws` 8.23.4, `happy-dom` 21.0.4 under `@tiptap/html` (by a scoped override, since `@tiptap/html` still declares `^20`), and `mermaid` 12.2.0, `fast-uri` 3.1.9, `qs` 6.17.0 and `body-parser` 2.4.0 in the dev tree. `npm audit --omit=dev` is clean.
 
 ## [0.8.0] - 2026-10-21
 
